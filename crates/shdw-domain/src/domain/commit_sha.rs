@@ -6,7 +6,8 @@ pub struct CommitSha(String);
 impl CommitSha {
     pub fn new(value: impl Into<String>) -> Result<Self, DomainError> {
         let value = value.into();
-        let is_hex = !value.is_empty() && value.chars().all(|character| character.is_ascii_hexdigit());
+        let is_hex =
+            !value.is_empty() && value.chars().all(|character| character.is_ascii_hexdigit());
         if !is_hex {
             return Err(DomainError::INVALID_COMMIT_SHA);
         }
@@ -33,6 +34,9 @@ mod tests {
 
     #[test]
     fn rejects_non_hexadecimal_commit_sha() {
-        assert_eq!(CommitSha::new("not-a-sha"), Err(DomainError::INVALID_COMMIT_SHA));
+        assert_eq!(
+            CommitSha::new("not-a-sha"),
+            Err(DomainError::INVALID_COMMIT_SHA)
+        );
     }
 }
