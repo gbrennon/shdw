@@ -29,32 +29,33 @@ impl PullRequest {
     }
 
     pub fn submit_review(self, review: Review) -> Result<Self, DomainError> {
-        if self
+        match self
             .reviews
             .iter()
-            .any(|existing| existing.id() == review.id())
+            .find(|existing| existing.id() == review.id())
         {
-            return Err(DomainError::DUPLICATE_REVIEW_ID);
+            Some(_) => Err(DomainError::DUPLICATE_REVIEW_ID),
+            None => {
+                let Self {
+                    id,
+                    title,
+                    source_branch,
+                    target_branch,
+                    head_commit,
+                    reviews,
+                } = self;
+                let reviews = reviews.into_iter().chain([review]).collect();
+
+                Ok(Self {
+                    id,
+                    title,
+                    source_branch,
+                    target_branch,
+                    head_commit,
+                    reviews,
+                })
+            }
         }
-
-        let Self {
-            id,
-            title,
-            source_branch,
-            target_branch,
-            head_commit,
-            reviews,
-        } = self;
-        let reviews = reviews.into_iter().chain([review]).collect();
-
-        Ok(Self {
-            id,
-            title,
-            source_branch,
-            target_branch,
-            head_commit,
-            reviews,
-        })
     }
 
     pub fn review(&self, id: &ReviewId) -> Option<&Review> {
