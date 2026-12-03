@@ -39,6 +39,9 @@ mod tests {
             DomainError::DUPLICATE_REVIEW_ID,
             DomainError::DUPLICATE_FINDING_ID
         );
-        assert_ne!(DomainError::REVIEW_NOT_FOUND, DomainError::FINDING_NOT_FOUND);
+        assert_ne!(
+            DomainError::REVIEW_NOT_FOUND,
+            DomainError::FINDING_NOT_FOUND
+        );
     }
 }
