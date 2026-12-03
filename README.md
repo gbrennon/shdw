@@ -1,16 +1,20 @@
-# shdw — Out-of-Band Architecture Governance & Agent Hook
+# shdw
+
+`shdw` is an out-of-band architecture governance and agent hook tool.
+
+## Out-of-Band Architecture Governance & Agent Hook
 
 > *"The Shadow Proclamation maintains cosmic balance through universal
 > treaties and non-negotiable boundaries."*
 
-`shdw` is a high-performance Rust CLI and agent hook designed to manage
-architectural decision records (ADRs), global specifications, domain
-contracts, and execution rails out-of-band.
+`shdw` is a Rust CLI and agent hook designed to manage architectural decision
+records (ADRs), global specifications, domain contracts, and execution rails
+out-of-band.
 
 Instead of polluting local repositories and git commit histories with working
 thoughts, temporary plans, or scattered architectural notes, `shdw` persists
-system governance data in an external global store (e.g., SQLite/PostgreSQL)
-and injects/asserts boundaries directly into autonomous AI agent context
+system governance data in an external global store (e.g., SQLite/PostgreSQL).
+It injects and asserts boundaries directly into autonomous AI agent context
 windows.
 
 ---
@@ -24,8 +28,6 @@ windows.
 * **Agent Interception Hooks:** Hooks into AI agents (e.g., Pi agent workflows)
   to inject active constraints into prompts and validate agent-proposed edits
   before they touch disk.
-* **Rust Performance:** Ultra-low startup latency (< 2 ms cold start) ensures
-  prompt-enrichment hooks remain instantaneous during agent execution loops.
 
 ---
 
