@@ -1,0 +1,108 @@
+use crate::{
+    BranchName, CommitSha, DomainError, NonEmptyText, PullRequestId, Review, ReviewId,
+};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PullRequest {
+    id: PullRequestId,
+    title: NonEmptyText,
+    source_branch: BranchName,
+    target_branch: BranchName,
+    head_commit: CommitSha,
+    reviews: Vec<Review>,
+}
+
+impl PullRequest {
+    pub fn new(
+        id: PullRequestId,
+        title: NonEmptyText,
+        source_branch: BranchName,
+        target_branch: BranchName,
+        head_commit: CommitSha,
+    ) -> Self {
+        Self {
+            id,
+            title,
+            source_branch,
+            target_branch,
+            head_commit,
+            reviews: Vec::new(),
+        }
+    }
+
+    pub fn submit_review(&mut self, review: Review) -> Result<(), DomainError> {
+        if self
+            .reviews
+            .iter()
+            .any(|existing| existing.id() == review.id())
+        {
+            return Err(DomainError::DUPLICATE_REVIEW_ID);
+        }
+
+        self.reviews.push(review);
+        Ok(())
+    }
+
+    pub fn review(&self, id: &ReviewId) -> Option<&Review> {
+        self.reviews.iter().find(|review| review.id() == id)
+    }
+
+    pub fn reviews(&self) -> &[Review] {
+        &self.reviews
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::PullRequest;
+    use crate::{
+        BranchName, CommitSha, NonEmptyText, PullRequestId, Review, ReviewId, ReviewerId,
+    };
+
+    fn pull_request() -> PullRequest {
+        PullRequest::new(
+            PullRequestId::new("pr-1").expect("identifier should be valid"),
+            NonEmptyText::new("Add review tracking").expect("title should be valid"),
+            BranchName::new("feature/reviews").expect("branch should be valid"),
+            BranchName::new("main").expect("branch should be valid"),
+            CommitSha::new("abc123").expect("commit should be valid"),
+        )
+    }
+
+    fn review(id: &str) -> Review {
+        Review::new(
+            ReviewId::new(id).expect("identifier should be valid"),
+            ReviewerId::new("reviewer-1").expect("identifier should be valid"),
+        )
+    }
+
+    #[test]
+    fn starts_without_reviews() {
+        assert!(pull_request().reviews().is_empty());
+    }
+
+    #[test]
+    fn submits_and_retrieves_a_review() {
+        let mut pull_request = pull_request();
+        let id = ReviewId::new("review-1").expect("identifier should be valid");
+        pull_request
+            .submit_review(review("review-1"))
+            .expect("review should be accepted");
+
+        assert!(pull_request.review(&id).is_some());
+        assert_eq!(pull_request.reviews().len(), 1);
+    }
+
+    #[test]
+    fn rejects_duplicate_reviews() {
+        let mut pull_request = pull_request();
+        pull_request
+            .submit_review(review("review-1"))
+            .expect("first review should be accepted");
+
+        assert_eq!(
+            pull_request.submit_review(review("review-1")),
+            Err(crate::DomainError::DUPLICATE_REVIEW_ID)
+        );
+    }
+}
