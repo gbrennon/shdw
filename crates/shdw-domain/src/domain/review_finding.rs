@@ -37,8 +37,11 @@ impl ReviewFinding {
         self.status
     }
 
-    pub fn resolve(&mut self) {
-        self.status = FindingStatus::RESOLVED;
+    pub fn resolve(self) -> Self {
+        Self {
+            status: FindingStatus::RESOLVED,
+            ..self
+        }
     }
 }
 
@@ -67,9 +70,7 @@ mod tests {
 
     #[test]
     fn resolves_a_finding() {
-        let mut finding = finding();
-
-        finding.resolve();
+        let finding = finding().resolve();
 
         assert_eq!(finding.status(), FindingStatus::RESOLVED);
     }

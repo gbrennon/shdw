@@ -22,7 +22,7 @@ impl Review {
         &self.id
     }
 
-    pub fn add_finding(&mut self, finding: ReviewFinding) -> Result<(), DomainError> {
+    pub fn add_finding(self, finding: ReviewFinding) -> Result<Self, DomainError> {
         if self
             .findings
             .iter()
@@ -31,24 +31,54 @@ impl Review {
             return Err(DomainError::DUPLICATE_FINDING_ID);
         }
 
-        self.findings.push(finding);
-        Ok(())
+        let Self {
+            id,
+            reviewer,
+            verdict,
+            findings,
+        } = self;
+        let findings = findings.into_iter().chain([finding]).collect();
+
+        Ok(Self {
+            id,
+            reviewer,
+            verdict,
+            findings,
+        })
     }
 
-    pub fn resolve_finding(&mut self, id: &FindingId) -> Result<(), DomainError> {
-        let finding = self
-            .findings
-            .iter_mut()
-            .find(|finding| finding.id() == id)
-            .ok_or(DomainError::FINDING_NOT_FOUND)?;
+    pub fn resolve_finding(self, id: &FindingId) -> Result<Self, DomainError> {
+        if !self.findings.iter().any(|finding| finding.id() == id) {
+            return Err(DomainError::FINDING_NOT_FOUND);
+        }
 
-        finding.resolve();
-        Ok(())
+        let Self {
+            id: review_id,
+            reviewer,
+            verdict,
+            findings,
+        } = self;
+        let findings = findings
+            .into_iter()
+            .map(|finding| {
+                if finding.id() == id {
+                    finding.resolve()
+                } else {
+                    finding
+                }
+            })
+            .collect();
+
+        Ok(Self {
+            id: review_id,
+            reviewer,
+            verdict,
+            findings,
+        })
     }
 
-    pub fn set_verdict(&mut self, verdict: ReviewVerdict) -> ReviewVerdict {
-        self.verdict = verdict;
-        self.verdict
+    pub fn submit_verdict(self, verdict: ReviewVerdict) -> Self {
+        Self { verdict, ..self }
     }
 }
 
@@ -85,15 +115,16 @@ mod tests {
 
     #[test]
     fn adds_a_unique_finding() {
-        let mut review = review();
+        let review = review()
+            .add_finding(finding("finding-1"))
+            .expect("finding should be accepted");
 
-        assert!(review.add_finding(finding("finding-1")).is_ok());
+        assert_eq!(review.id().as_str(), "review-1");
     }
 
     #[test]
     fn rejects_duplicate_findings() {
-        let mut review = review();
-        review
+        let review = review()
             .add_finding(finding("finding-1"))
             .expect("first finding should be accepted");
 
@@ -105,8 +136,7 @@ mod tests {
 
     #[test]
     fn resolves_an_existing_finding() {
-        let mut review = review();
-        review
+        let review = review()
             .add_finding(finding("finding-1"))
             .expect("finding should be accepted");
         let id = FindingId::new("finding-1").expect("identifier should be valid");
@@ -116,7 +146,7 @@ mod tests {
 
     #[test]
     fn rejects_resolution_of_an_unknown_finding() {
-        let mut review = review();
+        let review = review();
         let id = FindingId::new("missing").expect("identifier should be valid");
 
         assert_eq!(
@@ -127,11 +157,11 @@ mod tests {
 
     #[test]
     fn changes_and_returns_the_verdict() {
-        let mut review = review();
+        let submitted = review().submit_verdict(ReviewVerdict::APPROVED);
 
         assert_eq!(
-            review.set_verdict(ReviewVerdict::APPROVED),
-            ReviewVerdict::APPROVED
+            submitted,
+            review().submit_verdict(ReviewVerdict::APPROVED)
         );
     }
 }

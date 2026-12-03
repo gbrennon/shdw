@@ -49,13 +49,14 @@ The initial implementation will keep behavior small but meaningful:
 - `PullRequest::reviews` exposes an immutable view of submitted reviews.
 - `Review::add_finding` adds a finding while rejecting duplicate identifiers.
 - `Review::resolve_finding` marks a finding resolved by identifier.
-- `Review::set_verdict` changes the review verdict.
+- `Review::submit_verdict` records the review verdict.
 - Value objects validate required text, branch names, commit identifiers, and
   identifiers at construction time.
 
-Constructors and behaviors return domain errors instead of panicking on
-invalid input. No persistence, transport, or external side effects belong in
-this crate.
+State-changing behaviors consume the current value and return a new value;
+there are no mutable receivers or setter methods. Constructors and behaviors
+return domain errors instead of panicking on invalid input. No persistence,
+transport, or external side effects belong in this crate.
 
 ## Testing Rules
 
