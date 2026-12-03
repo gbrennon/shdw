@@ -8,9 +8,18 @@ This document defines the first domain model that will be implemented in the `sh
 behavior only. It must not depend on the CLI, databases, filesystems, GitHub,
 agent runtimes, operating-system APIs, or serialization frameworks.
 
-The crate starts with one module per domain concept. Each source file owns one
-struct or one closely related value-object enum. `mod.rs` only declares and
-re-exports those modules; behavior belongs on the type that owns it.
+The crate groups concepts by role instead of repeating the crate name in a
+nested `domain/` directory:
+
+- `aggregate_roots/` contains aggregate roots.
+- `entities/` contains entities owned by aggregates.
+- `value_objects/` contains validated domain values.
+- `errors/` contains domain error values.
+
+Each source file owns one struct or one closely related value-object type.
+Each role-level `mod.rs` only declares and re-exports its files; behavior
+belongs on the type that owns it. A policy module will be added only when a
+standalone domain policy emerges.
 
 ## Aggregate Design
 
