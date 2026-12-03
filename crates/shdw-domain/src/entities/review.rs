@@ -23,58 +23,57 @@ impl Review {
     }
 
     pub fn add_finding(self, finding: ReviewFinding) -> Result<Self, DomainError> {
-        if self
+        match self
             .findings
             .iter()
             .any(|existing| existing.id() == finding.id())
         {
-            return Err(DomainError::DUPLICATE_FINDING_ID);
+            true => Err(DomainError::DUPLICATE_FINDING_ID),
+            false => {
+                let Self {
+                    id,
+                    reviewer,
+                    verdict,
+                    findings,
+                } = self;
+                let findings = findings.into_iter().chain([finding]).collect();
+
+                Ok(Self {
+                    id,
+                    reviewer,
+                    verdict,
+                    findings,
+                })
+            }
         }
-
-        let Self {
-            id,
-            reviewer,
-            verdict,
-            findings,
-        } = self;
-        let findings = findings.into_iter().chain([finding]).collect();
-
-        Ok(Self {
-            id,
-            reviewer,
-            verdict,
-            findings,
-        })
     }
 
     pub fn resolve_finding(self, id: &FindingId) -> Result<Self, DomainError> {
-        if !self.findings.iter().any(|finding| finding.id() == id) {
-            return Err(DomainError::FINDING_NOT_FOUND);
+        match self.findings.iter().any(|finding| finding.id() == id) {
+            false => Err(DomainError::FINDING_NOT_FOUND),
+            true => {
+                let Self {
+                    id: review_id,
+                    reviewer,
+                    verdict,
+                    findings,
+                } = self;
+                let findings = findings
+                    .into_iter()
+                    .map(|finding| match finding.id() == id {
+                        true => finding.resolve(),
+                        false => finding,
+                    })
+                    .collect();
+
+                Ok(Self {
+                    id: review_id,
+                    reviewer,
+                    verdict,
+                    findings,
+                })
+            }
         }
-
-        let Self {
-            id: review_id,
-            reviewer,
-            verdict,
-            findings,
-        } = self;
-        let findings = findings
-            .into_iter()
-            .map(|finding| {
-                if finding.id() == id {
-                    finding.resolve()
-                } else {
-                    finding
-                }
-            })
-            .collect();
-
-        Ok(Self {
-            id: review_id,
-            reviewer,
-            verdict,
-            findings,
-        })
     }
 
     pub fn submit_verdict(self, verdict: ReviewVerdict) -> Self {
