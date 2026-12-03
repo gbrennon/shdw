@@ -56,7 +56,8 @@ impl Review {
 mod tests {
     use super::Review;
     use crate::{
-        FindingId, FindingSeverity, NonEmptyText, ReviewFinding, ReviewId, ReviewVerdict, ReviewerId,
+        FindingId, FindingSeverity, NonEmptyText, ReviewFinding, ReviewId, ReviewVerdict,
+        ReviewerId,
     };
 
     fn review() -> Review {
