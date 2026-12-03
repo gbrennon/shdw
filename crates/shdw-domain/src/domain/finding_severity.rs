@@ -18,7 +18,10 @@ impl FindingSeverity {
     pub const CRITICAL: Self = Self(FindingSeverityKind::Critical);
 
     pub fn is_blocking(self) -> bool {
-        matches!(self.0, FindingSeverityKind::High | FindingSeverityKind::Critical)
+        matches!(
+            self.0,
+            FindingSeverityKind::High | FindingSeverityKind::Critical
+        )
     }
 }
 
