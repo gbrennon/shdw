@@ -1,6 +1,4 @@
-use crate::{
-    BranchName, CommitSha, DomainError, NonEmptyText, PullRequestId, Review, ReviewId,
-};
+use crate::{BranchName, CommitSha, DomainError, NonEmptyText, PullRequestId, Review, ReviewId};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PullRequest {
@@ -55,9 +53,7 @@ impl PullRequest {
 #[cfg(test)]
 mod tests {
     use super::PullRequest;
-    use crate::{
-        BranchName, CommitSha, NonEmptyText, PullRequestId, Review, ReviewId, ReviewerId,
-    };
+    use crate::{BranchName, CommitSha, NonEmptyText, PullRequestId, Review, ReviewId, ReviewerId};
 
     fn pull_request() -> PullRequest {
         PullRequest::new(
