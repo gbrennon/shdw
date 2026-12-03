@@ -157,8 +157,11 @@ mod tests {
 
     #[test]
     fn changes_and_returns_the_verdict() {
-        let review = review().submit_verdict(ReviewVerdict::APPROVED);
+        let submitted = review().submit_verdict(ReviewVerdict::APPROVED);
 
-        assert_eq!(review, review().submit_verdict(ReviewVerdict::APPROVED));
+        assert_eq!(
+            submitted,
+            review().submit_verdict(ReviewVerdict::APPROVED)
+        );
     }
 }
