@@ -28,7 +28,7 @@ impl PullRequest {
         }
     }
 
-    pub fn submit_review(&mut self, review: Review) -> Result<(), DomainError> {
+    pub fn submit_review(self, review: Review) -> Result<Self, DomainError> {
         if self
             .reviews
             .iter()
@@ -37,8 +37,24 @@ impl PullRequest {
             return Err(DomainError::DUPLICATE_REVIEW_ID);
         }
 
-        self.reviews.push(review);
-        Ok(())
+        let Self {
+            id,
+            title,
+            source_branch,
+            target_branch,
+            head_commit,
+            reviews,
+        } = self;
+        let reviews = reviews.into_iter().chain([review]).collect();
+
+        Ok(Self {
+            id,
+            title,
+            source_branch,
+            target_branch,
+            head_commit,
+            reviews,
+        })
     }
 
     pub fn review(&self, id: &ReviewId) -> Option<&Review> {
@@ -79,9 +95,8 @@ mod tests {
 
     #[test]
     fn submits_and_retrieves_a_review() {
-        let mut pull_request = pull_request();
         let id = ReviewId::new("review-1").expect("identifier should be valid");
-        pull_request
+        let pull_request = pull_request()
             .submit_review(review("review-1"))
             .expect("review should be accepted");
 
@@ -91,8 +106,7 @@ mod tests {
 
     #[test]
     fn rejects_duplicate_reviews() {
-        let mut pull_request = pull_request();
-        pull_request
+        let pull_request = pull_request()
             .submit_review(review("review-1"))
             .expect("first review should be accepted");
 
