@@ -32,6 +32,9 @@ mod tests {
 
     #[test]
     fn rejects_empty_identifier() {
-        assert_eq!(PullRequestId::new(" "), Err(DomainError::INVALID_IDENTIFIER));
+        assert_eq!(
+            PullRequestId::new(" "),
+            Err(DomainError::INVALID_IDENTIFIER)
+        );
     }
 }
